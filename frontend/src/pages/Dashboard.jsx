@@ -1,5 +1,6 @@
 import { EmptyState, ErrorState, Loading, Panel } from '../components/ui.jsx'
 import Bars from '../components/Bars.jsx'
+import TopicList from '../components/TopicList.jsx'
 import NewsCard from '../components/NewsCard.jsx'
 import useAsync from '../hooks/useAsync.js'
 import { getDashboard } from '../services/news.js'
@@ -40,7 +41,7 @@ export default function Dashboard() {
             : <EmptyState title="Belum ada berita" note="Periksa log collector di GitHub Actions." />}
         </Panel>
         <Panel title="Topik populer">
-          <EmptyState title="Belum ada topik" note="Pengelompokan topik dibuat di Tahap 5." />
+          <TopicList limit={5} />
         </Panel>
       </div>
     </div>

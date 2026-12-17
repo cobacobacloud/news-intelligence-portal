@@ -4,10 +4,11 @@ import Dashboard from './pages/Dashboard.jsx'
 import Search from './pages/Search.jsx'
 import Sources from './pages/Sources.jsx'
 import Article from './pages/Article.jsx'
+import Intelligence from './pages/Intelligence.jsx'
+import Topic from './pages/Topic.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 
 const later = [
-  ['intelligence', 'Intelligence', 'Perbandingan antarmedia dan kronologi dibuat di Tahap 5.'],
   ['studio', 'Content Studio', 'Naskah dan daftar referensi dibuat di Tahap 6.'],
   ['riset', 'Research Workspace', 'Proyek riset dibuat di Tahap 6.'],
   ['admin', 'Admin', 'Login dan pengelolaan diselesaikan di Tahap 7.'],
@@ -20,6 +21,8 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="cari" element={<Search />} />
         <Route path="artikel/:id" element={<Article />} />
+        <Route path="intelligence" element={<Intelligence />} />
+        <Route path="intelligence/:id" element={<Topic />} />
         <Route path="sumber" element={<Sources />} />
         {later.map(([path, title, note]) => (
           <Route key={path} path={path} element={<Placeholder title={title} note={note} />} />

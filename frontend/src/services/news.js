@@ -39,3 +39,17 @@ export async function getArticle(id) {
   const rows = await json(`articles?id=eq.${id}&select=id,title,url,excerpt,author,language,published_at,fetched_at,sources(name),categories(name)`)
   return rows[0] ? toCard(rows[0]) : null
 }
+
+export async function getTopics() {
+  const rows = await json('topics?select=id,title,last_seen_at,article_topics(count)&order=last_seen_at.desc&limit=50')
+  return rows.map((t) => ({ ...t, total: t.article_topics[0]?.count ?? 0 })).filter((t) => t.total > 1)
+}
+
+export async function getTopic(id) {
+  if (!isUuid(id)) return null
+  const rows = await json(`topics?id=eq.${id}&select=id,title,article_topics(articles(id,title,url,excerpt,published_at,sources(name)))`)
+  if (!rows[0]) return null
+  const articles = rows[0].article_topics.flatMap((l) => (l.articles ? [toCard(l.articles)] : []))
+  articles.sort((a, b) => new Date(a.publishedAt ?? 0) - new Date(b.publishedAt ?? 0))
+  return { title: rows[0].title, articles }
+}

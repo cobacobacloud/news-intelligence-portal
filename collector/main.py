@@ -6,6 +6,7 @@ from config.settings import Settings
 from database.repository import Repository
 from extractors.article import extract_text
 from extractors.http import Fetcher
+from processors.cluster import cluster
 from processors.normalize import normalize
 
 log = logging.getLogger("nip")
@@ -69,7 +70,12 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     cfg = Settings()
-    statuses = run(Repository(cfg), Fetcher(cfg), cfg)
+    repository = Repository(cfg)
+    statuses = run(repository, Fetcher(cfg), cfg)
+    try:
+        log.info("Topik: %s artikel dikelompokkan", cluster(repository))
+    except Exception as e:  # berita tetap tersimpan walau pengelompokan gagal
+        log.error("Pengelompokan gagal: %s", e)
     if not statuses:
         log.warning("Tidak ada sumber aktif")
     sys.exit(1 if statuses and all(s == "failed" for s in statuses) else 0)

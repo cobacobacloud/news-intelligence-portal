@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 import httpx
 
 class Repository:
@@ -34,3 +35,26 @@ class Repository:
 
     def log(self, row):
         self._call("POST", "sync_logs", json=row)
+
+    def recent_articles(self):
+        since = (datetime.now(timezone.utc) - timedelta(hours=72)).isoformat()
+        return self._call("GET", "articles", params={
+            "select": "id,title,source_id,language,published_at,fetched_at,article_topics(topic_id)",
+            "status": "eq.published", "fetched_at": f"gte.{since}", "order": "fetched_at.desc", "limit": "1000",
+        }).json()
+
+    def create_topic(self, first, last_seen):
+        # slug dari id artikel pertama, sehingga pengulangan tidak membuat topik ganda
+        res = self._call("POST", "topics", params={"on_conflict": "slug"}, json={
+            "title": first["title"], "slug": f"t-{first['id']}",
+            "first_seen_at": first["published_at"] or first["fetched_at"], "last_seen_at": last_seen,
+        }, headers={"Prefer": "return=representation,resolution=merge-duplicates"})
+        return res.json()[0]["id"]
+
+    def link(self, article_id, topic_id, score):
+        self._call("POST", "article_topics", params={"on_conflict": "article_id,topic_id"},
+                   json={"article_id": article_id, "topic_id": topic_id, "score": round(score, 3)},
+                   headers={"Prefer": "resolution=ignore-duplicates"})
+
+    def touch_topic(self, topic_id, seen):
+        self._call("PATCH", "topics", params={"id": f"eq.{topic_id}", "last_seen_at": f"lt.{seen}"}, json={"last_seen_at": seen})

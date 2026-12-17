@@ -3,6 +3,7 @@ import AppLayout from './layouts/AppLayout.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Search from './pages/Search.jsx'
 import Sources from './pages/Sources.jsx'
+import Article from './pages/Article.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 
 const later = [
@@ -18,6 +19,7 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="cari" element={<Search />} />
+        <Route path="artikel/:id" element={<Article />} />
         <Route path="sumber" element={<Sources />} />
         {later.map(([path, title, note]) => (
           <Route key={path} path={path} element={<Placeholder title={title} note={note} />} />

@@ -1,4 +1,5 @@
 import { EmptyState, ErrorState, Loading, Panel } from '../components/ui.jsx'
+import Bars from '../components/Bars.jsx'
 import NewsCard from '../components/NewsCard.jsx'
 import useAsync from '../hooks/useAsync.js'
 import { getDashboard } from '../services/news.js'
@@ -25,19 +26,21 @@ export default function Dashboard() {
         ))}
       </dl>
       <div className="grid gap-4 lg:grid-cols-3">
-        <Panel title="Perkembangan pemberitaan" className="lg:col-span-2">
-          <EmptyState title="Grafik belum tersedia" note="Grafik muncul setelah berita terkumpul." />
+        <Panel title="Berita terbit, 7 hari terakhir" className="lg:col-span-2">
+          <Bars rows={data.daily.map((d) => ({ label: d.day, total: d.total }))} />
         </Panel>
         <Panel title="Distribusi kategori">
-          <EmptyState title="Belum ada kategori" note="Kategori dibuat di Tahap 2." />
+          {data.categories.length
+            ? <Bars rows={data.categories.map((c) => ({ label: c.name, total: c.total }))} />
+            : <EmptyState title="Belum ada data" note="Muncul setelah berita terkumpul." />}
         </Panel>
         <Panel title="Berita terbaru" className="lg:col-span-2">
           {data.latest.length
             ? data.latest.map((a) => <NewsCard key={a.id} article={a} />)
-            : <EmptyState title="Belum ada berita" note="Collector dijalankan mulai Tahap 3." />}
+            : <EmptyState title="Belum ada berita" note="Periksa log collector di GitHub Actions." />}
         </Panel>
         <Panel title="Topik populer">
-          <EmptyState title="Belum ada topik" note="Topik muncul setelah berita dikelompokkan." />
+          <EmptyState title="Belum ada topik" note="Pengelompokan topik dibuat di Tahap 5." />
         </Panel>
       </div>
     </div>

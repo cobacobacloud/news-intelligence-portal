@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { useParams } from 'react-router'
+import SaveToProject from '../components/SaveToProject.jsx'
 import { EmptyState, ErrorState, Loading } from '../components/ui.jsx'
 import useAsync from '../hooks/useAsync.js'
 import { getArticle } from '../services/news.js'
@@ -19,6 +20,7 @@ export default function Article() {
       <p className="mt-2 text-sm text-muted">Terbit: {formatWIB(data.publishedAt)}{data.author ? `, oleh ${data.author}` : ''}</p>
       <p className="my-5 text-lg leading-relaxed">{data.excerpt ?? 'Penerbit tidak menyediakan kutipan.'}</p>
       {url && <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline">Baca selengkapnya di situs asli</a>}
+      <SaveToProject articleId={data.id} />
       <p className="mt-6 border-t border-line pt-3 text-sm text-muted">Hanya kutipan yang ditampilkan. Hak cipta milik penerbit. Diambil {formatWIB(data.fetched_at)}.</p>
     </article>
   )

@@ -1,0 +1,31 @@
+name: Backup
+on:
+  schedule:
+    - cron: "41 18 * * 6"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r collector/requirements.txt
+      - name: Ekspor dan enkripsi
+        working-directory: collector
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          [ ${#BACKUP_PASSPHRASE} -ge 16 ] || { echo "BACKUP_PASSPHRASE minimal 16 karakter"; exit 1; }
+          python backup.py export /tmp/backup.json.gz
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in /tmp/backup.json.gz -out backup.enc -pass env:BACKUP_PASSPHRASE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nip-backup
+          path: collector/backup.enc
+          retention-days: 90

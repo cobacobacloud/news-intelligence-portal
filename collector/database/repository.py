@@ -58,3 +58,13 @@ class Repository:
 
     def touch_topic(self, topic_id, seen):
         self._call("PATCH", "topics", params={"id": f"eq.{topic_id}", "last_seen_at": f"lt.{seen}"}, json={"last_seen_at": seen})
+
+    def apply_retention(self):
+        return self._call("POST", "rpc/apply_retention", json={}).json()
+
+    def page(self, table, offset):
+        return self._call("GET", table, params={"select": "*", "order": "id", "offset": offset, "limit": 1000}).json()
+
+    def restore(self, table, rows):
+        # Hanya menambahkan baris yang hilang; data yang ada tidak ditimpa.
+        self._call("POST", table, params={"on_conflict": "id"}, json=rows, headers={"Prefer": "resolution=ignore-duplicates"})

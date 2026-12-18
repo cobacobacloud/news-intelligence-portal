@@ -8,11 +8,8 @@ import Intelligence from './pages/Intelligence.jsx'
 import Topic from './pages/Topic.jsx'
 import Research from './pages/Research.jsx'
 import Studio from './pages/Studio.jsx'
+import Admin from './pages/Admin.jsx'
 import Placeholder from './pages/Placeholder.jsx'
-
-const later = [
-  ['admin', 'Admin', 'Login dan pengelolaan diselesaikan di Tahap 7.'],
-]
 
 export default function App() {
   return (
@@ -25,10 +22,8 @@ export default function App() {
         <Route path="intelligence/:id" element={<Topic />} />
         <Route path="studio" element={<Studio />} />
         <Route path="riset" element={<Research />} />
+        <Route path="admin" element={<Admin />} />
         <Route path="sumber" element={<Sources />} />
-        {later.map(([path, title, note]) => (
-          <Route key={path} path={path} element={<Placeholder title={title} note={note} />} />
-        ))}
         <Route path="*" element={<Placeholder title="Halaman tidak ditemukan" note="Pilih halaman lain dari menu." />} />
       </Route>
     </Routes>

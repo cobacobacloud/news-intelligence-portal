@@ -78,4 +78,8 @@ if __name__ == "__main__":
         log.error("Pengelompokan gagal: %s", e)
     if not statuses:
         log.warning("Tidak ada sumber aktif")
+    try:
+        log.info("Retensi: %s berita lama dihapus", repository.apply_retention())
+    except Exception as e:
+        log.error("Retensi gagal: %s", e)
     sys.exit(1 if statuses and all(s == "failed" for s in statuses) else 0)

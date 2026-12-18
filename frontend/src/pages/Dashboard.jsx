@@ -17,6 +17,9 @@ export default function Dashboard() {
       <div>
         <h1 className="font-serif text-3xl font-bold">Dashboard</h1>
         <p className="text-muted">Sinkronisasi terakhir: {formatWIB(data.lastSync)}</p>
+        {(!data.lastSync || Date.now() - new Date(data.lastSync) > 3 * 3600_000) && (
+          <p role="alert" className="font-semibold">Sinkronisasi tertunda lebih dari 3 jam. Data mungkin tidak terbaru.</p>
+        )}
       </div>
       <dl className="grid grid-cols-3 divide-x divide-line rounded-lg border border-line bg-surface">
         {stats.map(([label, value]) => (

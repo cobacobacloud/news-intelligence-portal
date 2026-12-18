@@ -54,7 +54,7 @@ export default function Search() {
           <EmptyState title="Tidak ada hasil" note="Coba kata kunci lain atau longgarkan filter." />
         ) : (
           <>
-            <p className="text-muted">{result.data.total} berita</p>
+            <p className="text-muted">{result.data.total >= 1000 ? '1000+' : result.data.total} berita{result.data.total >= 1000 ? ' (tampil 1000 teratas, persempit dengan filter)' : ''}</p>
             {result.data.items.map((a) => <NewsCard key={a.id} article={a} />)}
             <Pagination page={page} pages={Math.ceil(result.data.total / PAGE_SIZE)} onChange={(n) => change('hal', String(n))} />
           </>
